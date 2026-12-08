@@ -651,6 +651,38 @@
         ratioSlider.style.background = `linear-gradient(to right, #fb7185 0%, #fb7185 ${pct}%, #1e3a8a ${pct}%, #1e3a8a 100%)`;
       }
 
+      function updateAmountPreviewOnly() {
+        const rA = state.ratioA;
+        const rawAmt = Number(amountInput.value);
+        const amt = rawAmt > 0 ? Math.round(rawAmt) : 0;
+        const shareA = Math.round(amt * (rA / 100));
+        const shareB = amt - shareA;
+
+        ratioAAmount.textContent = `(${formatYen(shareA)})`;
+        ratioBAmount.textContent = `(${formatYen(shareB)})`;
+
+        if (amt <= 0) {
+          previewImpact.textContent = '金額を入力すると精算額がプレビューされます';
+          previewImpact.style.backgroundColor = '#f8fafc';
+          previewImpact.style.borderColor = '#e2e8f0';
+          previewImpact.style.color = '#64748b';
+        } else if (state.payer === 'A') {
+          previewImpact.textContent = shareB === 0
+            ? `${state.names.A}の自己負担（精算なし）`
+            : `${state.names.B} → ${state.names.A} へ ${formatYen(shareB)} の立替`;
+          previewImpact.style.backgroundColor = '#fff1f2';
+          previewImpact.style.borderColor = '#ffe4e6';
+          previewImpact.style.color = '#be123c';
+        } else {
+          previewImpact.textContent = shareA === 0
+            ? `${state.names.B}の自己負担（精算なし）`
+            : `${state.names.A} → ${state.names.B} へ ${formatYen(shareA)} の立替`;
+          previewImpact.style.backgroundColor = '#eff6ff';
+          previewImpact.style.borderColor = '#bfdbfe';
+          previewImpact.style.color = '#1e3a8a';
+        }
+      }
+
       function renderFormControls() {
         payerALabel.textContent = state.names.A;
         payerBLabel.textContent = state.names.B;
@@ -673,32 +705,7 @@
         ratioAPercent.textContent = `${rA}%`;
         ratioBPercent.textContent = `${rB}%`;
 
-        const rawAmt = Number(amountInput.value);
-        const amt = rawAmt > 0 ? Math.round(rawAmt) : 0;
-        const shareA = Math.round(amt * (rA / 100));
-        const shareB = amt - shareA;
-
-        ratioAAmount.textContent = `(${formatYen(shareA)})`;
-        ratioBAmount.textContent = `(${formatYen(shareB)})`;
-
-        if (amt <= 0) {
-          previewImpact.textContent = '金額を入力すると精算額がプレビューされます';
-          previewImpact.className = 'mt-2.5 px-3 py-2 rounded-lg bg-slate-50 border border-slate-200/80 text-xs text-slate-500 text-center';
-        } else if (state.payer === 'A') {
-          if (shareB === 0) {
-            previewImpact.textContent = `${state.names.A}の自己負担（精算なし）`;
-          } else {
-            previewImpact.textContent = `${state.names.B} → ${state.names.A} へ ${formatYen(shareB)} の立替`;
-          }
-          previewImpact.className = 'mt-2.5 px-3 py-2 rounded-lg bg-rose-50 border border-rose-100 text-xs font-medium text-rose-700 text-center';
-        } else {
-          if (shareA === 0) {
-            previewImpact.textContent = `${state.names.B}の自己負担（精算なし）`;
-          } else {
-            previewImpact.textContent = `${state.names.A} → ${state.names.B} へ ${formatYen(shareA)} の立替`;
-          }
-          previewImpact.className = 'mt-2.5 px-3 py-2 rounded-lg bg-blue-50 border border-blue-200 text-xs font-medium text-blue-900 text-center';
-        }
+        updateAmountPreviewOnly();
 
         document.querySelector('[data-preset-ratio="100"]').textContent = `全額${state.names.A}`;
         document.querySelector('[data-preset-ratio="0"]').textContent = `全額${state.names.B}`;
@@ -1032,7 +1039,7 @@
         });
       });
 
-      amountInput.addEventListener('input', renderFormControls);
+      amountInput.addEventListener('input', updateAmountPreviewOnly);
 
       expenseForm.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -1341,4 +1348,5 @@
   </script>
 </body>
 </html>
+
 
